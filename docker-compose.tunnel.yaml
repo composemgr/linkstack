@@ -1,0 +1,42 @@
+# nginx proxy address - http://172.17.0.1:64236
+name: linkstack
+x-logging: &default-logging
+  options:
+    max-size: '5m'
+    max-file: '1'
+  driver: json-file
+
+services:
+  app:
+    image: linkstackorg/linkstack:latest
+    container_name: linkstack-app
+    domainname: ${BASE_DOMAIN_NAME:-example.com}
+    hostname: ${BASE_HOST_NAME:-$HOSTNAME}
+    restart: always
+    pull_policy: always
+    logging: *default-logging
+    environment:
+      TZ: ${TZ:-America/New_York}
+      CONTAINER_NAME: linkstack-app
+      HOSTNAME: ${BASE_HOST_NAME:-$HOSTNAME}
+      PHP_MEMORY_LIMIT: 512M
+      UPLOAD_MAX_FILESIZE: 10G
+      HTTP_SERVER_NAME: ${BASE_HOST_NAME:-$HOSTNAME}
+      HTTPS_SERVER_NAME: ${BASE_HOST_NAME:-$HOSTNAME}
+      SERVER_ADMIN: ${APP_ADMIN_USER:-admin}@${BASE_DOMAIN_NAME:-${BASE_HOST_NAME}}
+    volumes:
+      - './volumes/data/linkstack:/htdocs'
+    labels:
+      - 'cloudflare.enable=true'
+      - 'cloudflare.service=http://linkstack-app:80'
+      - 'cloudflare.hostname=${BASE_HOST_NAME:-$HOSTNAME}'
+    networks:
+      - linkstack
+      - cloudflare
+
+networks:
+  linkstack:
+    name: linkstack
+    external: false
+  cloudflare:
+    external: true
