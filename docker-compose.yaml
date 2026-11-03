@@ -25,6 +25,12 @@ services:
       HTTP_SERVER_NAME: ${BASE_HOST_NAME:-$HOSTNAME}
       HTTPS_SERVER_NAME: ${BASE_HOST_NAME:-$HOSTNAME}
       SERVER_ADMIN: ${APP_ADMIN_USER:-admin}@${BASE_DOMAIN_NAME:-${BASE_HOST_NAME}}
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost -A "HealthCheck" || exit 1']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
     ports:
       - '172.17.0.1:64236:80'
     volumes:
